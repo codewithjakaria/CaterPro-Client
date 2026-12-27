@@ -1,3 +1,5 @@
+import HealthStatus from "@/components/health-status";
+
 export default function HomePage() {
   return (
     <main className="min-h-screen px-6 py-10 sm:px-10">
@@ -23,6 +25,7 @@ export default function HomePage() {
             Discover catering packages and plan your event in one place.
           </p>
         </section>
+        <HealthStatus />
       </div>
     </main>
   );
