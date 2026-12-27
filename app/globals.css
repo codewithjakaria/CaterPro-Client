@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  background: #f8faf8;
+  color: #18352d;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: #17634f;
+  color: white;
+}
+
+.welcome-panel {
+  border: 1px solid #d1e5db;
+  background: linear-gradient(120deg, #e2f3e9, #f7f5df);
+}
