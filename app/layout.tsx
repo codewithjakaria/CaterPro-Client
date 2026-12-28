@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import SiteNavbar from "@/components/site-navbar";
 import SiteFooter from "@/components/site-footer";
 import PublicFooter from "@/components/public-footer";
+import AssistantLauncher from "@/components/assistant-launcher";
 import "@fontsource-variable/fraunces/full.css";
 import "@fontsource-variable/fraunces/full-italic.css";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SiteNavbar />
         {children}
         <PublicFooter><SiteFooter /></PublicFooter>
+        <AssistantLauncher />
       </body>
     </html>
   );

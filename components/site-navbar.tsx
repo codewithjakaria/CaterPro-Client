@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import BrandWordmark from "@/components/brand-wordmark";
+import { conciergePhone, conciergePhoneHref } from "@/lib/site-contact";
 
 const links = [
   { label: "Home", href: "/" },
@@ -135,24 +136,44 @@ function NavbarContent({ pathname, account, onLogout }: NavbarProps & { pathname
         <div className={`hidden overflow-hidden bg-emerald-dark text-dashboard-line transition-[max-height,opacity] duration-300 md:block ${
           scrolled ? "max-h-0 opacity-0" : "max-h-8 opacity-100"
         }`}>
-          <div className="ui-container flex h-8 items-center justify-between text-[11px]">
-            <span>Dhaka, Chattogram &amp; Sylhet · Fixed BDT menus</span>
-            <Link href="/contact" className="hover:text-saffron">Become a partner</Link>
+          <div className="ui-container flex h-8 items-center justify-between text-xs">
+            <span>Dhaka, Chattogram &amp; Sylhet · Fixed BDT menus · 0 BDT due upfront</span>
+            <div className="flex items-center gap-4">
+              <a href={conciergePhoneHref} className="hover:text-saffron">Concierge {conciergePhone}</a>
+              <span aria-hidden="true" className="text-ivory/40">|</span>
+              <Link href="/contact" className="hover:text-saffron">Become a partner</Link>
+            </div>
           </div>
         </div>
         <div className="ui-container flex h-16 items-center justify-between gap-4 sm:h-[70px]">
           <BrandWordmark light={homeOverlay} />
           <nav aria-label="Main navigation" className="hidden items-center gap-6 md:flex lg:gap-8">
             {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={isActive(pathname, link.href) ? "page" : undefined}
-                data-active={isActive(pathname, link.href)}
-                className="nav-underline whitespace-nowrap text-sm font-medium"
-              >
-                {link.label}
-              </Link>
+              link.href === "/packages" ? (
+                <details key={link.href} className="group relative">
+                  <summary className="nav-underline flex cursor-pointer list-none items-center gap-1 whitespace-nowrap text-sm font-medium" data-active={isActive(pathname, link.href)}>
+                    {link.label} <ChevronDown size={15} aria-hidden="true" />
+                  </summary>
+                  <div className="ui-card absolute left-0 top-full mt-3 w-52 p-2 text-ink shadow-luxury-lg">
+                    <Link href="/packages" className="block rounded-md px-3 py-2 text-sm hover:bg-sage-soft">All packages</Link>
+                    {["Wedding", "Corporate", "Birthday", "Outdoor", "Family"].map((name) => (
+                      <Link key={name} href={`/packages?category=${name.toLowerCase()}`} className="block rounded-md px-3 py-2 text-sm hover:bg-sage-soft">
+                        {name}
+                      </Link>
+                    ))}
+                  </div>
+                </details>
+              ) : (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={isActive(pathname, link.href) ? "page" : undefined}
+                  data-active={isActive(pathname, link.href)}
+                  className="nav-underline whitespace-nowrap text-sm font-medium"
+                >
+                  {link.label}
+                </Link>
+              )
             ))}
           </nav>
           <div className="hidden items-center gap-4 md:flex">
