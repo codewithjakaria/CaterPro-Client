@@ -1,0 +1,10 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import SiteNavbar from "@/components/site-navbar";
+
+export default function PublicNavbar() {
+  const pathname = usePathname();
+  if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) return null;
+  return <SiteNavbar />;
+}

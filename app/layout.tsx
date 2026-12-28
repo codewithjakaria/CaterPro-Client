@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import SiteNavbar from "@/components/site-navbar";
+import PublicNavbar from "@/components/public-navbar";
 import SiteFooter from "@/components/site-footer";
 import PublicFooter from "@/components/public-footer";
 import AssistantLauncher from "@/components/assistant-launcher";
@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <SiteNavbar />
+        <PublicNavbar />
         {children}
         <PublicFooter><SiteFooter /></PublicFooter>
         <AssistantLauncher />
