@@ -40,11 +40,11 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="bg-[#f7f5f0] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-      <div className="mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-[#e7e1d6] bg-white shadow-[0_24px_70px_-24px_rgba(16,36,28,0.22)]">
+    <section className="auth-page bg-[#f7f5f0] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <div className="auth-panel mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-[#e7e1d6] bg-white shadow-[0_24px_70px_-24px_rgba(16,36,28,0.22)]">
         <div className="grid lg:grid-cols-12">
           {/* Left Brand Panel */}
-          <div className="relative flex flex-col justify-between overflow-hidden bg-[#102820] p-8 text-white sm:p-10 lg:col-span-6 lg:p-12">
+          <div className="auth-story relative flex flex-col justify-between overflow-hidden bg-[#102820] p-8 text-white sm:p-10 lg:col-span-6 lg:p-12">
             {/* Background Atmosphere */}
             <div
               aria-hidden="true"
@@ -89,7 +89,7 @@ export default function LoginPage() {
             </div>
 
             {/* Bottom Metrics + Trust Strip */}
-            <div className="relative z-10 mt-10">
+            <div className="auth-story-stats relative z-10 mt-10">
               <div className="grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
                 <div>
                   <p className="font-serif text-2xl font-semibold text-[#e9a23b] sm:text-3xl">
@@ -125,7 +125,7 @@ export default function LoginPage() {
           </div>
 
           {/* Right Form Panel */}
-          <div className="flex flex-col justify-center bg-white p-8 sm:p-10 lg:col-span-6 lg:p-12">
+          <div className="auth-form-panel flex flex-col justify-center bg-white p-8 sm:p-10 lg:col-span-6 lg:p-12">
             <div className="mx-auto w-full max-w-md">
               <p className="text-xs font-semibold tracking-[0.18em] text-[#c48322] uppercase">
                 Welcome Back
