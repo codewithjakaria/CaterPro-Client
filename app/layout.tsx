@@ -1,5 +1,14 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import SiteNavbar from "@/components/site-navbar";
+import SiteFooter from "@/components/site-footer";
+import PublicFooter from "@/components/public-footer";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +19,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <SiteNavbar />
+        {children}
+        <PublicFooter><SiteFooter /></PublicFooter>
+      </body>
     </html>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
+import { Badge, Button, Card } from "@/components/ui";
 
 type HealthResponse = {
   status: string;
@@ -48,27 +49,19 @@ export default function HealthStatus() {
   }
 
   return (
-    <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
+    <Card className="mt-6 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="status" aria-live="polite">
-          <p className="font-semibold text-slate-800">Server connection</p>
-          <p className="mt-1 text-sm text-slate-600">{message}</p>
+          <p className="font-semibold text-ink">Server connection</p>
+          <p className="mt-1 text-sm text-ink-secondary">{message}</p>
         </div>
         {state === "unavailable" && (
-          <button
-            type="button"
-            onClick={retry}
-            className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-900"
-          >
-            Try again
-          </button>
+          <Button onClick={retry}>Try again</Button>
         )}
         {state === "connected" && (
-          <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm text-emerald-900">
-            Connected
-          </span>
+          <Badge variant="success">Connected</Badge>
         )}
       </div>
-    </section>
+    </Card>
   );
 }
