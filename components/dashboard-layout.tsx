@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   BarChart3, CalendarDays, ChevronLeft, ChevronRight, ClipboardList,
   LayoutDashboard, Menu, Package, PanelLeftClose, PanelLeftOpen, UserRound, UsersRound, X,
@@ -39,7 +40,11 @@ function initials(name: string) {
 export default function DashboardLayout({ title, subtitle, profile, links, children }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [active, setActive] = useState(links[0]?.href || "");
+  const pathname = usePathname();
+  const [activeAnchor, setActiveAnchor] = useState(links[0]?.href || "");
+  const active = links.find((link) => link.href.startsWith("#")
+    ? link.href === activeAnchor
+    : pathname === link.href || (link.icon !== "overview" && pathname.startsWith(link.href + "/")))?.href;
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
@@ -76,7 +81,7 @@ export default function DashboardLayout({ title, subtitle, profile, links, child
               <Link
                 key={link.href} href={link.href} title={compact ? link.label : undefined}
                 aria-current={active === link.href ? "page" : undefined}
-                onClick={() => { setActive(link.href); setDrawerOpen(false); }}
+                onClick={() => { setActiveAnchor(link.href); setDrawerOpen(false); }}
                 className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${active === link.href ? "bg-saffron font-semibold text-emerald-dark" : "text-dashboard-line hover:bg-white/10"}`}
               >
                 <Icon size={20} className="shrink-0" aria-hidden="true" />

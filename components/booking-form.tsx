@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { Button, Input } from "@/components/ui";
 import { ApiError, apiRequest } from "@/lib/api";
 import { formatPrice } from "@/types/catalog";
@@ -108,6 +109,9 @@ export default function BookingForm({ packageId, minimumGuests }: { packageId: s
             </div>
           ))}
         </dl>
+        <Link href={`/dashboard/customer/bookings/${encodeURIComponent(booking._id)}`} className="ui-button ui-button--primary mt-5">
+          View booking
+        </Link>
       </section>
     );
   }
