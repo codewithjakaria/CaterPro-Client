@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowUpRight, Quote } from "lucide-react";
 import { Container } from "@/components/ui";
 
 const examples = [
@@ -8,21 +10,28 @@ const examples = [
 
 export default function HostStories() {
   return (
-    <section className="py-20 sm:py-24">
+    <section className="bg-ivory-surface py-16 sm:py-24">
       <Container>
         <div className="border-t border-sage pt-10">
           <p className="text-sm font-semibold text-saffron-dark">Host stories · Illustrative examples</p>
           <h2 className="mt-2 text-4xl font-medium text-emerald-deep sm:text-5xl">Around the table</h2>
-          <div className="mt-8 grid gap-8 lg:grid-cols-12">
-            <blockquote className="font-display text-2xl leading-snug text-emerald-deep sm:text-3xl lg:col-span-7 lg:border-r lg:border-sage lg:pr-10">
-              “{examples[0]}”
-            </blockquote>
-            <div className="divide-y divide-sage lg:col-span-5">
-              {examples.slice(1).map((quote) => (
-                <blockquote key={quote} className="py-4 leading-7 text-ink-secondary">“{quote}”</blockquote>
-              ))}
-            </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {examples.map((quote) => (
+              <blockquote key={quote} className="rounded-2xl border border-sage bg-ivory p-6">
+                <Quote size={24} className="mb-4 text-saffron-dark" aria-hidden="true" />
+                <p className="font-display text-xl leading-relaxed text-emerald-deep">“{quote}”</p>
+              </blockquote>
+            ))}
           </div>
+        </div>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-emerald-deep p-6 text-ivory sm:p-9">
+          <div>
+            <h2 className="text-2xl font-medium sm:text-3xl">Plan your next gathering</h2>
+            <p className="mt-2 text-sm text-ivory/85">Explore catering menus and find a spread for your event.</p>
+          </div>
+          <Link href="/packages" className="ui-button ui-button--saffron">
+            Explore packages <ArrowUpRight size={18} aria-hidden="true" />
+          </Link>
         </div>
       </Container>
     </section>

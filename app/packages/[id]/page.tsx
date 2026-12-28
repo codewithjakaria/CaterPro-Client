@@ -35,7 +35,7 @@ export default async function PackageDetailsPage({ params }: { params: Promise<{
         <Link href="/packages" className="text-sm font-semibold text-emerald-deep hover:underline">← All packages</Link>
         <div className="mt-6 grid items-start gap-8 lg:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-sage-soft">
-            {isWebImage(item.imageUrl) && <Image src={item.imageUrl} alt="" fill unoptimized sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />}
+            {isWebImage(item.imageUrl) && <Image src={item.imageUrl} alt="" fill unoptimized sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-center" />}
           </div>
           <div>
             <p className="text-sm font-semibold text-saffron-dark">{item.categoryName || "Catering"}</p>

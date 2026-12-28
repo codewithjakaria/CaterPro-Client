@@ -11,7 +11,7 @@ export default function PackageCard({ item }: { item: CateringPackage }) {
     <article className="group flex h-full flex-col">
       <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-sage-soft">
         {isWebImage(item.imageUrl) ? (
-          <Image src={item.imageUrl} alt="" fill unoptimized sizes="(min-width: 1280px) 25vw, (min-width: 768px) 40vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none" />
+          <Image src={item.imageUrl} alt="" fill unoptimized sizes="(min-width: 1280px) 25vw, (min-width: 768px) 40vw, 100vw" className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none" />
         ) : (
           <div className="grid h-full place-items-center text-emerald-mid"><UtensilsCrossed size={32} aria-hidden="true" /></div>
         )}

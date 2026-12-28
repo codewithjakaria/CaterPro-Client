@@ -68,7 +68,7 @@ export default function HomeCatalog() {
                     fill
                     unoptimized={isWebImage(category.imageUrl)}
                     sizes={featured ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
-                    className="-z-20 object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
+                    className="-z-20 object-cover object-center transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
                   />
                   <span className="absolute inset-0 -z-10 bg-gradient-to-t from-emerald-dark/95 via-emerald-dark/30 to-transparent" />
                   <div className={featured ? "w-full p-6 sm:p-8" : "w-full p-5 sm:p-6"}>

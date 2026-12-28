@@ -311,3 +311,14 @@
     padding: 1.25rem;
   }
 }
+
+@media (max-height: 520px) {
+  .assistant-panel {
+    overflow-y: auto;
+  }
+
+  .assistant-panel [role="log"] {
+    min-height: 7rem;
+    flex-shrink: 0;
+  }
+}

@@ -54,7 +54,7 @@ function HowItWorks() {
           {steps.map((step, index) => (
             <li key={step.title}>
               <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-sage-soft">
-                <Image src={step.image} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                <Image src={step.image} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover object-center" />
               </div>
               <p className="mt-5 font-mono text-sm text-saffron-dark">{String(index + 1).padStart(2, "0")}</p>
               <h3 className="mt-2 text-xl font-medium text-ink">{step.title}</h3>
@@ -71,7 +71,7 @@ export default function HomePage() {
   return (
     <main>
       <section className="relative isolate flex min-h-[78vh] items-end overflow-hidden bg-emerald-dark sm:min-h-[82vh]">
-        <Image src={heroImage} alt="" fill priority sizes="100vw" className="-z-20 scale-[1.01] object-cover" />
+        <Image src={heroImage} alt="" fill priority sizes="100vw" className="-z-20 scale-[1.01] object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-emerald-dark/90 via-emerald-dark/45 to-emerald-dark/55" />
         <Container className="pb-24 pt-36 sm:pb-28">
           <div className="max-w-3xl text-ivory">
