@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { useDashboardData } from "@/lib/use-dashboard-data";
 import { formatPrice } from "@/types/catalog";
@@ -71,6 +71,7 @@ export function CustomerBookingDetails({ id }: { id: string }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState<"cancel" | "payment" | null>(null);
   const [message, setMessage] = useState("");
+  const startingPayment = useRef(false);
   const booking = details.data?.booking;
 
   async function cancelBooking() {
@@ -90,7 +91,8 @@ export function CustomerBookingDetails({ id }: { id: string }) {
   }
 
   async function startPayment() {
-    if (busy) return;
+    if (busy || startingPayment.current) return;
+    startingPayment.current = true;
     setBusy("payment");
     setMessage("");
     try {
@@ -100,6 +102,7 @@ export function CustomerBookingDetails({ id }: { id: string }) {
       if (!result.payment.gatewayPageURL) throw new Error("Payment page is unavailable. Please try again.");
       window.location.assign(result.payment.gatewayPageURL);
     } catch (error) {
+      startingPayment.current = false;
       setMessage(error instanceof Error ? error.message : "Could not start payment.");
       setBusy(null);
     }
@@ -147,6 +150,9 @@ export function CustomerBookingDetails({ id }: { id: string }) {
                 )}
                 {booking.status === "completed" && booking.paymentStatus === "unpaid" && (
                   <button type="button" onClick={startPayment} disabled={!!busy} className="ui-button ui-button--primary">{busy === "payment" ? "Opening payment..." : "Pay now"}</button>
+                )}
+                {booking.paymentStatus === "pending" && (
+                  <Link href={`${customerBase}/payments`} className="text-sm font-semibold text-emerald-deep hover:underline">View payment history</Link>
                 )}
               </div>
               {message && <p role="status" className="mt-4 text-sm text-ink-secondary">{message}</p>}
