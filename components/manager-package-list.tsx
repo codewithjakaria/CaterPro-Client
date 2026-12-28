@@ -52,7 +52,7 @@ export function ManagerPackageList() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${item.status === "archived" ? "bg-sage-soft text-ink-secondary" : "bg-emerald-deep/10 text-emerald-deep"}`}>
-                      {item.status === "archived" ? "Archived" : "Published"}
+                      {item.status === "archived" ? "Archived" : item.status === "hidden" ? "Hidden" : "Published"}
                     </span>
                     <h2 className="mt-3 text-2xl font-medium text-emerald-deep">{item.name}</h2>
                     <p className="mt-1 text-sm text-ink-secondary">{item.categoryName} · {formatPrice(item.pricePerPerson)} / person · Min {item.minimumGuests} guests</p>
