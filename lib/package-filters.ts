@@ -4,6 +4,7 @@ export type PackageFilters = {
   category: string;
   minPrice: string;
   maxPrice: string;
+  guests: string;
   sort: string;
   page: number;
   limit: number;
@@ -19,6 +20,7 @@ export function readPackageFilters(params: URLSearchParams): PackageFilters {
     category: params.get("category") || "",
     minPrice: params.get("minPrice") || "",
     maxPrice: params.get("maxPrice") || "",
+    guests: params.get("guests") || "",
     sort: ["newest", "low-to-high", "high-to-low"].includes(sort) ? sort : "newest",
     page: Number.isSafeInteger(page) && page >= 1 && page <= 1_000_000 ? page : 1,
     limit: [10, 20, 50].includes(limit) ? limit : 10,
@@ -35,6 +37,7 @@ export function packageApiQuery(filters: PackageFilters) {
   if (filters.category) params.set("category", filters.category);
   if (filters.minPrice) params.set("minPrice", filters.minPrice);
   if (filters.maxPrice) params.set("maxPrice", filters.maxPrice);
+  if (filters.guests) params.set("guests", filters.guests);
   return params;
 }
 
@@ -45,6 +48,7 @@ export function filtersFromForm(form: HTMLFormElement): PackageFilters {
     category: String(data.get("category") || ""),
     minPrice: String(data.get("minPrice") || ""),
     maxPrice: String(data.get("maxPrice") || ""),
+    guests: String(data.get("guests") || ""),
     sort: String(data.get("sort") || "newest"),
     limit: String(data.get("limit") || "10"),
     page: "1",
@@ -58,6 +62,13 @@ export function priceRangeError(filters: PackageFilters) {
   }
   if (filters.minPrice && filters.maxPrice && Number(filters.minPrice) > Number(filters.maxPrice)) {
     return "Minimum price must be less than or equal to maximum price.";
+  }
+  return "";
+}
+
+export function guestCountError(filters: PackageFilters) {
+  if (filters.guests && (!/^\d+$/.test(filters.guests) || Number(filters.guests) < 1 || Number(filters.guests) > 100_000)) {
+    return "Enter a whole guest count between 1 and 100,000.";
   }
   return "";
 }

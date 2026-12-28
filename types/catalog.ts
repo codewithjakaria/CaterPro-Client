@@ -21,6 +21,7 @@ export type CateringPackage = {
   pricePerPerson: number;
   minimumGuests: number;
   categoryName?: string;
+  businessName?: string | null;
   menuItems?: MenuItem[];
   additionalInfo?: string;
 };
