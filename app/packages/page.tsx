@@ -1,19 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { apiRequest } from "@/lib/api";
-
-type PackageItem = {
-  _id: string;
-  name: string;
-  description: string;
-  imageUrl: string;
-  pricePerPerson: number;
-  minimumGuests: number;
-};
+import PackageCard from "@/components/package-card";
+import type { CateringPackage } from "@/types/catalog";
 
 type PackageList = {
-  items: PackageItem[];
+  items: CateringPackage[];
   pagination: { page: number; total: number; totalPages: number };
 };
 
@@ -81,21 +73,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: Pro
               </div>
             ) : (
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {result.items.map((item) => (
-                  <article key={item._id} className="ui-card overflow-hidden">
-                    <div className="relative aspect-[4/3] bg-sage-soft">
-                      {/^https?:\/\//i.test(item.imageUrl) && (
-                        <Image src={item.imageUrl} alt="" fill unoptimized sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover" />
-                      )}
-                    </div>
-                    <div className="p-5">
-                      <h2 className="text-2xl font-medium text-emerald-deep">{item.name}</h2>
-                      <p className="mt-2 text-sm leading-6 text-ink-secondary">{item.description}</p>
-                      <p className="mt-4 font-semibold">৳{item.pricePerPerson.toLocaleString("en-BD")} / person</p>
-                      <p className="mt-1 text-sm text-ink-muted">Minimum {item.minimumGuests} guests</p>
-                    </div>
-                  </article>
-                ))}
+                {result.items.map((item) => <PackageCard key={item._id} item={item} />)}
               </div>
             )}
             {result.pagination.totalPages > 1 && (

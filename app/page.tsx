@@ -8,6 +8,8 @@ import celebrationImage from "@/app/public/assets/bd_holud_spread_1798291147140.
 import dessertImage from "@/app/public/assets/bd_borhani_dessert_1798291145873.jpg";
 import HomeSearch from "@/components/home-search";
 import HomeCatalog from "@/components/home-catalog";
+import FeaturedPackages from "@/components/featured-packages";
+import HostStories from "@/components/host-stories";
 import { Container } from "@/components/ui";
 
 const steps = [
@@ -94,8 +96,10 @@ export default function HomePage() {
         </Container>
       </section>
       <HomeSearch />
+      <FeaturedPackages />
       <HomeCatalog />
       <HowItWorks />
+      <HostStories />
     </main>
   );
 }
