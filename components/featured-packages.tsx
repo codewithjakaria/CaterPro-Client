@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui";
 import { ApiErrorState, EmptyState, PackageGridSkeleton } from "@/components/ui/async-states";
-import PackageCard from "@/components/package-card";
+import PackageGrid from "@/components/package-grid";
 import { useHomeData } from "@/lib/use-home-data";
 import type { CateringPackage } from "@/types/catalog";
 
@@ -26,9 +26,7 @@ export default function FeaturedPackages() {
         {data.state === "loading" && <PackageGridSkeleton count={3} />}
         {data.state === "error" && <ApiErrorState message="Featured packages could not be loaded." onRetry={retry} />}
         {data.state === "success" && (data.items.length ? (
-          <div className="grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-            {data.items.map((item) => <PackageCard key={item._id} item={item} />)}
-          </div>
+          <PackageGrid items={data.items} />
         ) : <EmptyState title="No featured packages yet" message="Published catering menus will appear here when available." />)}
       </Container>
     </section>
