@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AsyncStatePreview from "@/components/async-state-preview";
 import SampleEstimateForm from "@/components/sample-estimate-form";
 import SamplePackageCard from "@/components/sample-package-card";
 import { Container } from "@/components/ui";
@@ -21,6 +22,7 @@ export default function UiPreviewPage() {
           <SamplePackageCard />
           <SampleEstimateForm />
         </div>
+        <AsyncStatePreview />
       </Container>
     </main>
   );

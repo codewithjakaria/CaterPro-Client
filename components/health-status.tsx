@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { Badge, Button, Card } from "@/components/ui";
+import Spinner from "@/components/ui/spinner";
 
 type HealthResponse = {
   status: string;
@@ -52,6 +53,7 @@ export default function HealthStatus() {
     <Card className="mt-6 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="status" aria-live="polite">
+          {state === "loading" && <Spinner className="mb-2 h-5 w-5 text-emerald-deep" />}
           <p className="font-semibold text-ink">Server connection</p>
           <p className="mt-1 text-sm text-ink-secondary">{message}</p>
         </div>

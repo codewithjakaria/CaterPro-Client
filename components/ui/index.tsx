@@ -4,6 +4,7 @@ import type {
   InputHTMLAttributes,
   ReactNode,
 } from "react";
+import Spinner from "@/components/ui/spinner";
 
 function classes(base: string, extra?: string) {
   return extra ? base + " " + extra : base;
@@ -19,15 +20,31 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "saffron";
+  loading?: boolean;
+  loadingText?: string;
 };
 
-export function Button({ variant = "primary", className, type = "button", ...props }: ButtonProps) {
+export function Button({
+  variant = "primary",
+  className,
+  type = "button",
+  loading = false,
+  loadingText,
+  disabled,
+  children,
+  ...props
+}: ButtonProps) {
   return (
     <button
       type={type}
       className={classes("ui-button ui-button--" + variant, className)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...props}
-    />
+    >
+      {loading && <Spinner className="h-4 w-4" />}
+      {loading && loadingText ? loadingText : children}
+    </button>
   );
 }
 
