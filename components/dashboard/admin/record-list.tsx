@@ -3,11 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api";
 import { useDashboardData } from "@/lib/use-dashboard-data";
-import { AdminConfirm, AdminDataState, AdminHeading } from "@/components/admin-ui";
-import { StatusBadge } from "@/components/customer-dashboard-ui";
+import { AdminConfirm, AdminDataState, AdminHeading } from "@/components/dashboard/admin/ui";
+import { StatusBadge } from "@/components/dashboard/shared/status-badge";
 import { EmptyState } from "@/components/ui/async-states";
 import { formatPrice } from "@/types/catalog";
-import { displayDate, displayStatus } from "@/types/customer-dashboard";
+import { displayDate, displayStatus } from "@/lib/dashboard-format";
 
 type Kind = "people" | "packages" | "bookings";
 type RecordItem = {

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import DashboardLayout from "@/components/dashboard-layout";
+import DashboardLayout from "@/components/dashboard/shared/layout";
 
 const links = [
   { label: "Overview", href: "/dashboard/admin", icon: "overview" as const },

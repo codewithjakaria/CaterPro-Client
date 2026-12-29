@@ -1,7 +1,7 @@
 import Link from "next/link";
-import BrandWordmark from "@/components/brand-wordmark";
-import NewsletterForm from "@/components/newsletter-form";
-import SocialLinks from "@/components/social-links";
+import BrandWordmark from "@/components/layout/brand-wordmark";
+import NewsletterForm from "@/components/forms/newsletter-form";
+import SocialLinks from "@/components/layout/social-links";
 import { conciergePhone, conciergePhoneHref } from "@/lib/site-contact";
 
 const directory = [

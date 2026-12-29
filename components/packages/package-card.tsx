@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, UtensilsCrossed } from "lucide-react";
-import SavedPackageButton from "@/components/saved-package-button";
+import SavedPackageButton from "@/components/packages/saved-package-button";
 import { type CateringPackage, isWebImage } from "@/types/catalog";
 
 export default function PackageCard({ item }: { item: CateringPackage }) {

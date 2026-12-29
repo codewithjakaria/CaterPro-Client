@@ -2,14 +2,17 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Eye,
   EyeOff,
   ImagePlus,
+  Loader2,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import { registerWithEmail, signInWithGoogle } from '@/lib/auth-client';
 
 type AvatarPresetId = 'emerald' | 'evening' | 'garden' | 'artisan';
 
@@ -51,6 +54,7 @@ const AVATAR_PRESETS: {
 ];
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [photoUrl, setPhotoUrl] = useState('');
   const [selectedPreset, setSelectedPreset] =
     useState<AvatarPresetId>('emerald');
@@ -61,27 +65,80 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const activePreset =
     AVATAR_PRESETS.find(p => p.id === selectedPreset) ?? AVATAR_PRESETS[0];
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleGoogleSignUp() {
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setGoogleLoading(true);
+    try {
+      const result = await signInWithGoogle('/');
+      if (result?.error) {
+        setErrorMessage(
+          result.error.message || 'Google sign-up failed. Please try again.',
+        );
+      }
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Could not start Google sign-up. Please try again.',
+      );
+    } finally {
+      setGoogleLoading(false);
+    }
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setErrorMessage(null);
+    setSuccessMessage(null);
 
     if (password.length < 6) {
-      setStatusMessage('Password must be at least 6 characters.');
+      setErrorMessage('Password must be at least 6 characters.');
       return;
     }
 
     if (password !== confirmPassword) {
-      setStatusMessage('Passwords do not match.');
+      setErrorMessage('Passwords do not match.');
       return;
     }
 
-    setStatusMessage(
-      `Account preview ready for ${fullName || 'New Host'} (${email}). Connect your auth API to save registrations.`,
-    );
+    setLoading(true);
+    try {
+      const { error } = await registerWithEmail({
+        name: fullName.trim(),
+        email: email.trim(),
+        password,
+        image: photoUrl.trim() || undefined,
+        callbackURL: '/',
+      });
+
+      if (error) {
+        setErrorMessage(
+          error.message || 'Registration failed. Please try again.',
+        );
+        return;
+      }
+
+      setSuccessMessage('Account created successfully! Redirecting...');
+      router.push('/');
+      router.refresh();
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong. Please try again.',
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -100,7 +157,6 @@ export default function RegisterPage() {
             />
 
             <div className="relative z-10">
-              {/* Brand Badge */}
               <div className="inline-flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e9a23b] font-serif text-xl font-bold text-[#102820] shadow-sm">
                   C
@@ -110,20 +166,17 @@ export default function RegisterPage() {
                 </span>
               </div>
 
-              {/* Eyebrow */}
               <div className="mt-8 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-[#e9a23b] uppercase">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Bangladesh&apos;s Curated Catering Marketplace</span>
               </div>
 
-              {/* Headline */}
               <h1 className="mt-5 font-serif text-4xl leading-[1.12] font-semibold tracking-tight text-white sm:text-[42px]">
                 Reserve verified caterers with{' '}
                 <span className="italic text-[#e9a23b]">zero</span>{' '}
                 <span className="italic text-[#e9a23b]">upfront</span> deposit.
               </h1>
 
-              {/* Subcopy */}
               <p className="mt-5 text-sm leading-relaxed text-white/80 sm:text-base">
                 Browse transparent BDT per-person packages from Dhaka and
                 Chattogram&apos;s premier hospitality houses. Confirm your menu,
@@ -132,7 +185,6 @@ export default function RegisterPage() {
               </p>
             </div>
 
-            {/* Bottom Metrics + Trust Strip */}
             <div className="auth-story-stats relative z-10 mt-10">
               <div className="grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
                 <div>
@@ -185,32 +237,44 @@ export default function RegisterPage() {
               {/* Google Sign-Up */}
               <button
                 type="button"
-                onClick={() =>
-                  setStatusMessage(
-                    'Google OAuth is not wired yet—connect your auth provider to continue.',
-                  )
-                }
-                className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl border border-[#e3ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b2b25] transition hover:bg-[#faf8f4]"
+                onClick={handleGoogleSignUp}
+                disabled={googleLoading || loading}
+                className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl border border-[#e3ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b2b25] transition hover:bg-[#faf8f4] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#4285F4"
-                    d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
+                {googleLoading ? (
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
                   />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.1C3.19 21.22 7.27 24 12 24z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.21A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.21 5.38l4.07-3.1z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0 7.27 0 3.19 2.78 1.21 6.62l4.07 3.1c.95-2.85 3.6-4.97 6.72-4.97z"
-                  />
-                </svg>
-                <span>Sign up with Google</span>
+                ) : (
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="#4285F4"
+                      d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.1C3.19 21.22 7.27 24 12 24z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.21A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.21 5.38l4.07-3.1z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0 7.27 0 3.19 2.78 1.21 6.62l4.07 3.1c.95-2.85 3.6-4.97 6.72-4.97z"
+                    />
+                  </svg>
+                )}
+                <span>
+                  {googleLoading
+                    ? 'Connecting to Google...'
+                    : 'Sign up with Google'}
+                </span>
               </button>
 
               {/* Divider */}
@@ -415,20 +479,42 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
+                {errorMessage && (
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+                  >
+                    {errorMessage}
+                  </p>
+                )}
+
+                {successMessage && (
+                  <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+                    {successMessage}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#113a2c] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#0b281e]"
+                  disabled={loading || googleLoading}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#113a2c] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#0b281e] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <span>Create Free Account</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {loading ? (
+                    <>
+                      <Loader2
+                        className="h-4 w-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>Creating account...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Create Free Account</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </>
+                  )}
                 </button>
               </form>
-
-              {statusMessage && (
-                <p className="mt-3 rounded-lg border border-[#e3ddd2] bg-[#faf8f4] px-3 py-2 text-xs text-[#1b2b25]">
-                  {statusMessage}
-                </p>
-              )}
 
               <p className="mt-5 text-center text-[11px] text-[#7c8782]">
                 All new registrations open as Customer accounts. Catering

@@ -1,4 +1,4 @@
-import PackageCard from "@/components/package-card";
+import PackageCard from "@/components/packages/package-card";
 import type { CateringPackage } from "@/types/catalog";
 
 export default function PackageGrid({ items, catalog = false }: { items: CateringPackage[]; catalog?: boolean }) {

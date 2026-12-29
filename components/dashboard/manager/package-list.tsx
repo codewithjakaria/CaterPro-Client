@@ -6,7 +6,7 @@ import { apiRequest } from "@/lib/api";
 import { useDashboardData } from "@/lib/use-dashboard-data";
 import { ApiErrorState, EmptyState, LoadingState } from "@/components/ui/async-states";
 import { formatPrice } from "@/types/catalog";
-import type { ManagerPackage } from "@/types/manager-package";
+import type { ManagerPackage } from "@/types/dashboard/manager-package";
 
 export const managerPackagesPath = "/dashboard/manager/packages";
 

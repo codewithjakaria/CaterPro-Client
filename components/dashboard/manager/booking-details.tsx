@@ -5,10 +5,10 @@ import { useRef, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { useDashboardData } from "@/lib/use-dashboard-data";
 import { ApiErrorState, LoadingState } from "@/components/ui/async-states";
-import { StatusBadge } from "@/components/customer-dashboard-ui";
+import { StatusBadge } from "@/components/dashboard/shared/status-badge";
 import { formatPrice } from "@/types/catalog";
-import { displayDate, displayStatus } from "@/types/customer-dashboard";
-import { eventStages, nextBookingStatuses, type ManagerBooking } from "@/types/manager-booking";
+import { displayDate, displayStatus } from "@/lib/dashboard-format";
+import { eventStages, nextBookingStatuses, type ManagerBooking } from "@/types/dashboard/manager-booking";
 
 const actionLabels: Record<string, string> = {
   confirmed: "Accept request",

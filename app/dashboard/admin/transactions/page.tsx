@@ -1,4 +1,4 @@
-import { AdminTransactions } from "@/components/admin-transactions";
+import { AdminTransactions } from "@/components/dashboard/admin/transactions";
 
 export default function TransactionsPage() {
   return <AdminTransactions />;

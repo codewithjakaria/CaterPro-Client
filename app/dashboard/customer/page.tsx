@@ -1,4 +1,4 @@
-import { CustomerOverview } from "@/components/customer-dashboard-pages";
+import { CustomerOverview } from "@/components/dashboard/customer/overview";
 
 export default function CustomerDashboardPage() {
   return <CustomerOverview />;

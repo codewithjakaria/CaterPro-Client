@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useDashboardData } from "@/lib/use-dashboard-data";
-import { DashboardHeading, DataState, StatusBadge } from "@/components/customer-dashboard-ui";
-import { displayStatus, type CustomerBooking, type CustomerPayment } from "@/types/customer-dashboard";
+import { DashboardHeading, DataState } from "@/components/dashboard/customer/ui";
+import { StatusBadge } from "@/components/dashboard/shared/status-badge";
+import { type CustomerBooking, type CustomerPayment } from "@/types/dashboard/customer";
+import { displayStatus } from "@/lib/dashboard-format";
 import { formatPrice } from "@/types/catalog";
 
 const base = "/dashboard/customer";

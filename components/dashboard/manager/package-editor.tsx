@@ -7,12 +7,12 @@ import { apiRequest } from "@/lib/api";
 import { useDashboardData } from "@/lib/use-dashboard-data";
 import { ApiErrorState, LoadingState } from "@/components/ui/async-states";
 import { Button, Input } from "@/components/ui";
-import { managerPackagesPath } from "@/components/manager-package-list";
+import { managerPackagesPath } from "@/components/dashboard/manager/package-list";
 import type { CateringCategory } from "@/types/catalog";
 import {
   emptyMenuItem, packageFormValues, packagePayload, validatePackage,
   type ManagerMenuItem, type ManagerPackage, type PackageFormValues,
-} from "@/types/manager-package";
+} from "@/types/dashboard/manager-package";
 
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
   return (

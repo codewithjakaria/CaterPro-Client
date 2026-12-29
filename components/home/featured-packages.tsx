@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui";
 import { ApiErrorState, EmptyState, PackageGridSkeleton } from "@/components/ui/async-states";
-import PackageGrid from "@/components/package-grid";
+import PackageGrid from "@/components/packages/package-grid";
 import { useHomeData } from "@/lib/use-home-data";
 import type { CateringPackage } from "@/types/catalog";
 

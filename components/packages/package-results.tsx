@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ApiError, apiRequest } from "@/lib/api";
 import { ApiErrorState, EmptyState } from "@/components/ui/async-states";
-import PackageGrid from "@/components/package-grid";
+import PackageGrid from "@/components/packages/package-grid";
 import type { CateringPackage } from "@/types/catalog";
 
 type PackageList = {

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api";
 import { useDashboardData } from "@/lib/use-dashboard-data";
-import { AdminConfirm, AdminDataState, AdminHeading } from "@/components/admin-ui";
+import { AdminConfirm, AdminDataState, AdminHeading } from "@/components/dashboard/admin/ui";
 import { EmptyState } from "@/components/ui/async-states";
 
 type Category = {

@@ -6,10 +6,10 @@ import chefImage from "@/app/public/assets/bd_chef_plating_1798291146051.jpg";
 import tableImage from "@/app/public/assets/bd_table_setting_1798291147599.jpg";
 import celebrationImage from "@/app/public/assets/bd_holud_spread_1798291147140.jpg";
 import dessertImage from "@/app/public/assets/bd_borhani_dessert_1798291145873.jpg";
-import HomeSearch from "@/components/home-search";
-import HomeCatalog from "@/components/home-catalog";
-import FeaturedPackages from "@/components/featured-packages";
-import HostStories from "@/components/host-stories";
+import HomeSearch from "@/components/home/home-search";
+import HomeCatalog from "@/components/home/home-catalog";
+import FeaturedPackages from "@/components/home/featured-packages";
+import HostStories from "@/components/home/host-stories";
 import { Container } from "@/components/ui";
 
 const steps = [

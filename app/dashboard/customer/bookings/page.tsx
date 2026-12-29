@@ -1,4 +1,4 @@
-import { CustomerBookings } from "@/components/customer-dashboard-pages";
+import { CustomerBookings } from "@/components/dashboard/customer/bookings";
 
 export default function CustomerBookingsPage() {
   return <CustomerBookings />;

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { Container } from "@/components/ui";
 import { PackageGridSkeleton } from "@/components/ui/async-states";
-import PackageBrowser from "@/components/package-browser";
+import PackageBrowser from "@/components/packages/package-browser";
 
 export default function PackagesPage() {
   return (

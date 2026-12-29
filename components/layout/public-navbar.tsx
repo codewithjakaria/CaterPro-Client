@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import SiteNavbar from "@/components/site-navbar";
+import SiteNavbar from "@/components/layout/site-navbar";
 
 export default function PublicNavbar() {
   const pathname = usePathname();

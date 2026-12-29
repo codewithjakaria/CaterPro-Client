@@ -1,4 +1,4 @@
-import { ManagerPackageList } from "@/components/manager-package-list";
+import { ManagerPackageList } from "@/components/dashboard/manager/package-list";
 
 export default function ManagerPackagesPage() {
   return <ManagerPackageList />;

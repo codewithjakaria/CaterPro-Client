@@ -1,7 +1,7 @@
 import Link from "next/link";
-import AsyncStatePreview from "@/components/async-state-preview";
-import SampleEstimateForm from "@/components/sample-estimate-form";
-import SamplePackageCard from "@/components/sample-package-card";
+import AsyncStatePreview from "@/components/previews/async-state-preview";
+import SampleEstimateForm from "@/components/previews/sample-estimate-form";
+import SamplePackageCard from "@/components/previews/sample-package-card";
 import { Container } from "@/components/ui";
 
 export default function UiPreviewPage() {

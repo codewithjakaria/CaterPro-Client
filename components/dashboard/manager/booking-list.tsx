@@ -4,10 +4,10 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useDashboardData } from "@/lib/use-dashboard-data";
 import { ApiErrorState, EmptyState, LoadingState } from "@/components/ui/async-states";
-import { StatusBadge } from "@/components/customer-dashboard-ui";
+import { StatusBadge } from "@/components/dashboard/shared/status-badge";
 import { formatPrice } from "@/types/catalog";
-import { displayDate } from "@/types/customer-dashboard";
-import { eventStages, type ManagerBooking } from "@/types/manager-booking";
+import { displayDate } from "@/lib/dashboard-format";
+import { eventStages, type ManagerBooking } from "@/types/dashboard/manager-booking";
 
 export function ManagerBookingList({ view }: { view: "requests" | "events" }) {
   const bookings = useDashboardData<{ items: ManagerBooking[] }>("/api/manager/bookings");

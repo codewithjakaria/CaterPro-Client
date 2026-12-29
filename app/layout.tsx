@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import PublicNavbar from "@/components/public-navbar";
-import SiteFooter from "@/components/site-footer";
-import PublicFooter from "@/components/public-footer";
-import AssistantLauncher from "@/components/assistant-launcher";
+import PublicNavbar from "@/components/layout/public-navbar";
+import SiteFooter from "@/components/layout/site-footer";
+import PublicFooter from "@/components/layout/public-footer";
+import AssistantLauncher from "@/components/assistant/assistant-launcher";
 import "@fontsource-variable/fraunces/full.css";
 import "@fontsource-variable/fraunces/full-italic.css";
 import "@fontsource-variable/plus-jakarta-sans";

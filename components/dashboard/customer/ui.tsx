@@ -4,7 +4,9 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { EmptyState, LoadingState } from "@/components/ui/async-states";
-import { displayDate, displayStatus, type CustomerBooking } from "@/types/customer-dashboard";
+import type { CustomerBooking } from "@/types/dashboard/customer";
+import { displayDate } from "@/lib/dashboard-format";
+import { StatusBadge } from "@/components/dashboard/shared/status-badge";
 import { formatPrice } from "@/types/catalog";
 
 export const customerBase = "/dashboard/customer";
@@ -32,15 +34,6 @@ export function DataState({ loading, error, retry, children }: {
     );
   }
   return children;
-}
-
-export function StatusBadge({ status }: { status: string }) {
-  const color = status === "paid" || status === "completed" || status === "confirmed"
-    ? "bg-emerald-deep/10 text-emerald-deep"
-    : status === "cancelled" || status === "rejected" || status === "failed"
-      ? "bg-red-100 text-red-800"
-      : "bg-saffron/20 text-ink";
-  return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${color}`}>{displayStatus(status)}</span>;
 }
 
 export function BookingRow({ booking }: { booking: CustomerBooking }) {

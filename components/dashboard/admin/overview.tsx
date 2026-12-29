@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useDashboardData } from "@/lib/use-dashboard-data";
-import { AdminDataState, AdminHeading } from "@/components/admin-ui";
+import { AdminDataState, AdminHeading } from "@/components/dashboard/admin/ui";
 import { formatPrice } from "@/types/catalog";
-import { displayStatus } from "@/types/customer-dashboard";
+import { displayStatus } from "@/lib/dashboard-format";
 
 type AdminSummary = {
   totalUsers: number;

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import table from "@/app/public/assets/bd_table_setting_1798291147599.jpg";
 import { Container } from "@/components/ui";
-import ContactInquiry from "@/components/contact-inquiry";
+import ContactInquiry from "@/components/forms/contact-inquiry";
 import { conciergePhone, conciergePhoneHref } from "@/lib/site-contact";
 
 export default function ContactPage() {

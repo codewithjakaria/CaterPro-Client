@@ -1,9 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import DashboardLayout, { type DashboardLink } from "@/components/dashboard-layout";
+import DashboardLayout, { type DashboardLink } from "@/components/dashboard/shared/layout";
 import { useDashboardData } from "@/lib/use-dashboard-data";
-import type { CustomerProfile } from "@/types/customer-dashboard";
+import type { CustomerProfile } from "@/types/dashboard/customer";
 
 const links: DashboardLink[] = [
   { label: "Overview", href: "/dashboard/customer", icon: "overview" },

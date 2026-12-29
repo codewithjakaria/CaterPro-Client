@@ -3,7 +3,7 @@
 import { MessageSquareText, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import AssistantChat from "@/components/assistant-chat";
+import AssistantChat from "@/components/assistant/assistant-chat";
 
 export default function AssistantLauncher() {
   const pathname = usePathname();

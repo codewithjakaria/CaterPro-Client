@@ -24,7 +24,7 @@ import {
   EmptyState,
   PackageGridSkeleton,
 } from '@/components/ui/async-states';
-import PackageGrid from '@/components/package-grid';
+import PackageGrid from '@/components/packages/package-grid';
 
 type PackageList = {
   items: CateringPackage[];

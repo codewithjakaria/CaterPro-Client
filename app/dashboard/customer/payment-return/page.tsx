@@ -1,4 +1,4 @@
-import { PaymentReturn } from "@/components/payment-return";
+import { PaymentReturn } from "@/components/dashboard/customer/payment-return";
 
 export default async function PaymentReturnPage({ searchParams }: {
   searchParams: Promise<{ transactionId?: string | string[] }>;

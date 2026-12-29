@@ -1,4 +1,4 @@
-import DashboardLayout, { type DashboardLink } from "@/components/dashboard-layout";
+import DashboardLayout, { type DashboardLink } from "@/components/dashboard/shared/layout";
 
 const links: DashboardLink[] = [
   { label: "Overview", href: "#overview", icon: "overview" },

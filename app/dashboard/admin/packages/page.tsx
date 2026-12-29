@@ -1,4 +1,4 @@
-import { AdminRecordList } from "@/components/admin-record-list";
+import { AdminRecordList } from "@/components/dashboard/admin/record-list";
 
 export default function PackagesPage() {
   return <AdminRecordList kind="packages" />;

@@ -1,10 +1,10 @@
 "use client";
 
 import { useDashboardData } from "@/lib/use-dashboard-data";
-import { AdminDataState, AdminHeading } from "@/components/admin-ui";
-import { StatusBadge } from "@/components/customer-dashboard-ui";
+import { AdminDataState, AdminHeading } from "@/components/dashboard/admin/ui";
+import { StatusBadge } from "@/components/dashboard/shared/status-badge";
 import { EmptyState } from "@/components/ui/async-states";
-import { displayDate } from "@/types/customer-dashboard";
+import { displayDate } from "@/lib/dashboard-format";
 
 type Transaction = {
   _id: string;

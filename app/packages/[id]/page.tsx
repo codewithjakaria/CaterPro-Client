@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui";
-import BookingForm from "@/components/booking-form";
+import BookingForm from "@/components/forms/booking-form";
 import { ApiError, apiRequest } from "@/lib/api";
 import { type CateringPackage, formatPrice, isWebImage } from "@/types/catalog";
 

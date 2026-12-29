@@ -2,14 +2,17 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Eye,
   EyeOff,
+  Loader2,
   ShieldCheck,
   Sparkles,
   UserCheck,
 } from 'lucide-react';
+import { loginWithEmail, signInWithGoogle } from '@/lib/auth-client';
 
 type DemoRole = 'Customer' | 'Manager' | 'Admin';
 
@@ -20,23 +23,83 @@ const DEMO_EMAILS: Record<DemoRole, string> = {
 };
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState('farhana@caterpro.bd');
-  const [password, setPassword] = useState('••••••••••••••');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [selectedRole, setSelectedRole] = useState<DemoRole>('Customer');
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   function handleRoleSwitch(role: DemoRole) {
     setSelectedRole(role);
     setEmail(DEMO_EMAILS[role]);
-    setStatusMessage(null);
+    setErrorMessage(null);
+    setSuccessMessage(null);
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleGoogleLogin() {
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setGoogleLoading(true);
+    try {
+      const result = await signInWithGoogle('/');
+      if (result?.error) {
+        setErrorMessage(
+          result.error.message || 'Google sign-in failed. Please try again.',
+        );
+      }
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Could not start Google sign-in. Please try again.',
+      );
+    } finally {
+      setGoogleLoading(false);
+    }
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setStatusMessage(
-      `Demo sign-in ready for ${email} (${selectedRole} preview). Connect your auth API to persist sessions.`,
-    );
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    if (!password) {
+      setErrorMessage('Please enter your password.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error } = await loginWithEmail({
+        email: email.trim(),
+        password,
+        rememberMe: true,
+        callbackURL: '/',
+      });
+
+      if (error) {
+        setErrorMessage(
+          error.message || 'Invalid email or password. Please try again.',
+        );
+        return;
+      }
+
+      setSuccessMessage('Signed in successfully! Redirecting...');
+      router.push('/');
+      router.refresh();
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong. Please try again.',
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -141,32 +204,44 @@ export default function LoginPage() {
               {/* Google Sign-In */}
               <button
                 type="button"
-                onClick={() =>
-                  setStatusMessage(
-                    'Google OAuth is not wired yet—connect NextAuth / Clerk / Supabase.',
-                  )
-                }
-                className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl border border-[#e3ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b2b25] transition hover:bg-[#faf8f4]"
+                onClick={handleGoogleLogin}
+                disabled={googleLoading || loading}
+                className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl border border-[#e3ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b2b25] transition hover:bg-[#faf8f4] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#4285F4"
-                    d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
+                {googleLoading ? (
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
                   />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.1C3.19 21.22 7.27 24 12 24z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.21A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.21 5.38l4.07-3.1z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0 7.27 0 3.19 2.78 1.21 6.62l4.07 3.1c.95-2.85 3.6-4.97 6.72-4.97z"
-                  />
-                </svg>
-                <span>Continue with Google</span>
+                ) : (
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="#4285F4"
+                      d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.1C3.19 21.22 7.27 24 12 24z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.21A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.21 5.38l4.07-3.1z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0 7.27 0 3.19 2.78 1.21 6.62l4.07 3.1c.95-2.85 3.6-4.97 6.72-4.97z"
+                    />
+                  </svg>
+                )}
+                <span>
+                  {googleLoading
+                    ? 'Connecting to Google...'
+                    : 'Continue with Google'}
+                </span>
               </button>
 
               {/* Divider */}
@@ -199,17 +274,12 @@ export default function LoginPage() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between">
-                    <label
-                      htmlFor="password"
-                      className="block text-xs font-semibold text-[#1b2b25]"
-                    >
-                      Password
-                    </label>
-                    <span className="text-xs text-[#8a948f]">
-                      Demo accepts any password
-                    </span>
-                  </div>
+                  <label
+                    htmlFor="password"
+                    className="block text-xs font-semibold text-[#1b2b25]"
+                  >
+                    Password
+                  </label>
                   <div className="relative mt-1.5">
                     <input
                       id="password"
@@ -217,6 +287,7 @@ export default function LoginPage() {
                       required
                       value={password}
                       onChange={e => setPassword(e.target.value)}
+                      placeholder="Enter your password"
                       className="w-full rounded-xl border border-[#e3ddd2] bg-[#fcfbf8] px-3.5 py-2.5 pr-10 text-sm text-[#122620] outline-none transition focus:border-[#123c2d] focus:bg-white"
                     />
                     <button
@@ -236,20 +307,42 @@ export default function LoginPage() {
                   </div>
                 </div>
 
+                {errorMessage && (
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+                  >
+                    {errorMessage}
+                  </p>
+                )}
+
+                {successMessage && (
+                  <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+                    {successMessage}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#113a2c] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#0b281e]"
+                  disabled={loading || googleLoading}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#113a2c] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#0b281e] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <span>Sign In</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {loading ? (
+                    <>
+                      <Loader2
+                        className="h-4 w-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>Signing in...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Sign In</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </>
+                  )}
                 </button>
               </form>
-
-              {statusMessage && (
-                <p className="mt-3 rounded-lg border border-[#e3ddd2] bg-[#faf8f4] px-3 py-2 text-xs text-[#1b2b25]">
-                  {statusMessage}
-                </p>
-              )}
 
               {/* Quick Role Switcher */}
               <div className="mt-6 rounded-2xl border border-[#ebe6dc] bg-[#faf8f4] p-4">
