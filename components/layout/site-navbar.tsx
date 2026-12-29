@@ -76,7 +76,11 @@ function NavbarContent({
     session?.user as { role?: string } | undefined
   )?.role?.toLowerCase();
   const roleDashboardHref =
-    userRole === 'admin' ? '/dashboard/admin' : '/dashboard/customer';
+    userRole === 'admin'
+      ? '/dashboard/admin'
+      : userRole === 'manager'
+        ? '/dashboard/manager'
+        : '/dashboard/customer';
 
   const account: NavigationAccount | null =
     propAccount !== undefined
