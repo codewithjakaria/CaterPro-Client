@@ -38,7 +38,7 @@ function toSlug(name: string) {
     .replace(/^-+|-+$/g, '');
 }
 
-export function AdminCategories() {
+export default function AdminCategories() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
