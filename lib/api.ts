@@ -31,7 +31,11 @@ export async function apiRequest<T>(
   const headers = new Headers(requestOptions.headers);
   headers.set('Accept', 'application/json');
 
-  if (body !== undefined) {
+  const isStringBody = typeof body === 'string';
+  const isFormData =
+    typeof FormData !== 'undefined' && body instanceof FormData;
+
+  if (body !== undefined && !isFormData) {
     headers.set('Content-Type', 'application/json');
   }
 
@@ -41,20 +45,30 @@ export async function apiRequest<T>(
       ...requestOptions,
       credentials: credentials ?? 'include',
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+        body === undefined
+          ? undefined
+          : isStringBody || isFormData
+            ? (body as BodyInit)
+            : JSON.stringify(body),
     });
   } catch {
     throw new ApiError('Cannot reach the CaterPro server. Please try again.');
   }
 
-  let data: unknown;
-  try {
-    data = await response.json();
-  } catch {
-    throw new ApiError(
-      'The server returned an unreadable response.',
-      response.status,
-    );
+  const rawText = await response.text();
+  let data: unknown = null;
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      throw new ApiError(
+        response.ok
+          ? 'The server returned an unreadable response.'
+          : rawText.slice(0, 200) || 'The server request failed.',
+        response.status,
+      );
+    }
   }
 
   if (!response.ok) {
