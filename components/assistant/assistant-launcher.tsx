@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { MessageSquareText, X } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import AssistantChat from "@/components/assistant/assistant-chat";
+import { MessageSquareText, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import AssistantChat from '@/components/assistant/assistant-chat';
 
 export default function AssistantLauncher() {
   const pathname = usePathname();
-  if (pathname.startsWith("/dashboard")) return null;
+  if (pathname.startsWith('/dashboard')) return null;
   return <Launcher key={pathname} />;
 }
 
@@ -22,27 +22,43 @@ function Launcher() {
       wasOpen.current = true;
       close.current?.focus();
       function onKeyDown(event: KeyboardEvent) {
-        if (event.key === "Escape") setOpen(false);
+        if (event.key === 'Escape') setOpen(false);
       }
-      document.addEventListener("keydown", onKeyDown);
-      return () => document.removeEventListener("keydown", onKeyDown);
+      document.addEventListener('keydown', onKeyDown);
+      return () => document.removeEventListener('keydown', onKeyDown);
     }
     if (wasOpen.current) button.current?.focus();
   }, [open]);
 
   return (
-    <div className="fixed bottom-3 right-3 z-40 sm:bottom-5 sm:right-5">
+    <div className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
       <section
         id="caterpro-assistant-panel"
         aria-label="CaterPro Assistant"
-        className={`${open ? "flex" : "hidden"} assistant-panel shadow-luxury-lg h-[min(40rem,calc(100dvh-1.5rem))] w-[min(26rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-sage bg-ivory-surface`}
+        className={`${open ? 'flex' : 'hidden'} assistant-panel h-[min(42rem,calc(100dvh-2rem))] w-[min(26.5rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-emerald-deep/15 bg-ivory shadow-[0_24px_64px_rgba(10,41,30,0.3)]`}
       >
-        <div className="flex shrink-0 items-center justify-between gap-3 bg-emerald-deep px-5 py-3 text-ivory">
-          <h2 className="flex items-center gap-2 font-sans text-base font-semibold">
-            <MessageSquareText size={20} className="text-saffron" aria-hidden="true" /> CaterPro Assistant
-          </h2>
-          <button ref={close} type="button" aria-label="Close assistant" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-md hover:bg-white/10">
-            <X size={19} aria-hidden="true" />
+        <div className="flex shrink-0 items-center justify-between gap-3 bg-emerald-deep px-5 py-4 text-ivory">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-lg font-medium leading-tight">
+              <MessageSquareText
+                size={19}
+                className="text-saffron"
+                aria-hidden="true"
+              />
+              CaterPro Assistant
+            </h2>
+            <p className="mt-0.5 text-xs text-ivory/75">
+              Instant menu &amp; BDT budget concierge
+            </p>
+          </div>
+          <button
+            ref={close}
+            type="button"
+            aria-label="Close assistant"
+            onClick={() => setOpen(false)}
+            className="grid h-9 w-9 place-items-center rounded-xl text-ivory/85 transition-colors hover:bg-white/10 hover:text-ivory"
+          >
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
         <AssistantChat open={open} />
@@ -54,9 +70,13 @@ function Launcher() {
           aria-expanded={false}
           aria-controls="caterpro-assistant-panel"
           onClick={() => setOpen(true)}
-          className="shadow-luxury-lg flex min-h-12 items-center gap-3 rounded-full border border-saffron/50 bg-emerald-deep px-5 py-3 font-semibold text-ivory transition-transform hover:scale-[1.03] hover:bg-emerald-dark motion-reduce:transition-none"
+          className="flex min-h-12 items-center gap-3 rounded-full border border-saffron/40 bg-emerald-deep px-5 py-3 text-sm font-semibold text-ivory shadow-[0_14px_34px_rgba(10,41,30,0.28)] transition-all hover:-translate-y-0.5 hover:bg-emerald-dark motion-reduce:transition-none"
         >
-          <MessageSquareText size={21} className="text-saffron" aria-hidden="true" />
+          <MessageSquareText
+            size={19}
+            className="text-saffron"
+            aria-hidden="true"
+          />
           CaterPro Assistant
         </button>
       )}
