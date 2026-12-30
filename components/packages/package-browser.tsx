@@ -1,20 +1,20 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ChevronLeft,
   ChevronRight,
+  RotateCcw,
   Search,
   SlidersHorizontal,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { apiRequest } from '@/lib/api';
 import { useHomeData } from '@/lib/use-home-data';
 import {
-  filtersFromForm,
+  guestCountError,
   packageApiQuery,
   priceRangeError,
-  guestCountError,
   readPackageFilters,
   type PackageFilters,
 } from '@/lib/package-filters';
@@ -36,471 +36,321 @@ type PackageList = {
   };
 };
 
+const FIELD_CLASS =
+  'h-10 w-full rounded-xl border border-sage/80 bg-ivory-surface/60 px-3 text-sm text-ink placeholder:text-dashboard-muted transition focus:border-emerald-deep focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-deep/15';
+
 export default function PackageBrowser() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const urlQuery = searchParams.toString();
   const filters = readPackageFilters(new URLSearchParams(urlQuery));
   const apiQuery = packageApiQuery(filters).toString();
-  const form = useRef<HTMLFormElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const ownQuery = useRef<string | null>(null);
-  const priceOutput = useRef<HTMLOutputElement>(null);
+
+  // Local inputs for smooth typing
+  const [search, setSearch] = useState(filters.search);
+  const [minPrice, setMinPrice] = useState(filters.minPrice);
+  const [maxPrice, setMaxPrice] = useState(filters.maxPrice);
+  const [guests, setGuests] = useState(filters.guests);
   const [validation, setValidation] = useState('');
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const categories = useHomeData<CateringCategory>(
     '/api/categories?counts=true',
   );
   const options =
     categories.data.state === 'success' ? categories.data.items : [];
 
-  function stopTimer() {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-  }
-
-  function showPrice(value: string) {
-    if (priceOutput.current) {
-      priceOutput.current.textContent = value
-        ? `up to ${Number(value).toLocaleString('en-BD')} BDT`
-        : 'Any price';
-    }
-    const slider = form.current?.elements.namedItem('priceSlider');
-    if (slider instanceof HTMLInputElement) {
-      slider.max = String(Math.max(2000, Number(value) || 0));
-      slider.value = value || slider.max;
-    }
-  }
-
-  // Restore the form when a shared link or browser Back/Forward changes the URL.
+  // Keep local inputs in sync when URL changes (Back/Forward or Clear)
   useEffect(() => {
-    if (ownQuery.current === urlQuery) {
-      ownQuery.current = null;
-      return;
-    }
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    const current = readPackageFilters(new URLSearchParams(urlQuery));
-    const element = form.current;
-    if (!element) return;
-    for (const name of [
-      'search',
-      'category',
-      'minPrice',
-      'maxPrice',
-      'guests',
-      'sort',
-      'limit',
-    ] as const) {
-      const field = element.elements.namedItem(name);
-      if (
-        field instanceof HTMLInputElement ||
-        field instanceof HTMLSelectElement ||
-        field instanceof RadioNodeList
-      ) {
-        field.value = String(current[name]);
-      }
-    }
-    const slider = element.elements.namedItem('priceSlider');
-    if (slider instanceof HTMLInputElement) {
-      slider.max = String(Math.max(2000, Number(current.maxPrice) || 0));
-      slider.value = current.maxPrice || slider.max;
-    }
-    if (priceOutput.current) {
-      priceOutput.current.textContent = current.maxPrice
-        ? `up to ${Number(current.maxPrice).toLocaleString('en-BD')} BDT`
-        : 'Any price';
-    }
-  }, [urlQuery]);
+    setSearch(filters.search);
+    setMinPrice(filters.minPrice);
+    setMaxPrice(filters.maxPrice);
+    setGuests(filters.guests);
+  }, [filters.search, filters.minPrice, filters.maxPrice, filters.guests]);
 
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
-
-  function updateUrl(next: PackageFilters, clear = false) {
-    const params = clear
-      ? new URLSearchParams()
-      : new URLSearchParams(window.location.search);
-    for (const name of [
-      'search',
-      'category',
-      'minPrice',
-      'maxPrice',
-      'guests',
-      'sort',
-      'page',
-      'limit',
-    ]) {
-      params.delete(name);
-    }
-    if (!clear)
-      packageApiQuery(next).forEach((value, name) => params.set(name, value));
-    const queryString = params.toString();
-    if (queryString === new URLSearchParams(window.location.search).toString())
-      return;
-    ownQuery.current = queryString;
-    window.history.pushState(
-      null,
-      '',
-      '/packages' + (queryString ? '?' + queryString : ''),
-    );
-  }
-
-  function applyFilters() {
-    stopTimer();
-    if (!form.current) return;
-    const next = filtersFromForm(form.current);
+  function updateUrl(partial: Partial<PackageFilters>) {
+    const next: PackageFilters = {
+      ...filters,
+      ...partial,
+      page: partial.page ?? 1,
+    };
     const error = priceRangeError(next) || guestCountError(next);
     setValidation(error);
-    if (!error) updateUrl(next);
+    if (error) return;
+
+    const qs = packageApiQuery(next).toString();
+    router.replace(qs ? `/packages?${qs}` : '/packages', { scroll: false });
   }
 
-  function clearFilters() {
-    stopTimer();
+  function handleApplySubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    updateUrl({
+      search: search.trim(),
+      minPrice: minPrice.trim(),
+      maxPrice: maxPrice.trim(),
+      guests: guests.trim(),
+      page: 1,
+    });
+    setMobileOpen(false);
+  }
+
+  function handleClear() {
     setValidation('');
-    const element = form.current;
-    if (element) {
-      for (const name of [
-        'search',
-        'category',
-        'minPrice',
-        'maxPrice',
-        'guests',
-      ] as const) {
-        const field = element.elements.namedItem(name);
-        if (
-          field instanceof HTMLInputElement ||
-          field instanceof HTMLSelectElement ||
-          field instanceof RadioNodeList
-        ) {
-          field.value = '';
-        }
-      }
-      const all = element.elements.namedItem('category');
-      if (all instanceof HTMLInputElement) all.checked = true;
-      const sort = element.elements.namedItem('sort');
-      const limit = element.elements.namedItem('limit');
-      if (sort instanceof HTMLSelectElement) sort.value = 'newest';
-      if (limit instanceof HTMLSelectElement) limit.value = '10';
-    }
-    showPrice('');
-    updateUrl(readPackageFilters(new URLSearchParams()), true);
+    setSearch('');
+    setMinPrice('');
+    setMaxPrice('');
+    setGuests('');
+    router.replace('/packages', { scroll: false });
   }
 
-  function changePage(page: number) {
-    if (timer.current) {
-      applyFilters();
-      return;
-    }
-    updateUrl({ ...filters, page });
-    document
-      .getElementById('package-results')
-      ?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }
-
-  const totalCategories = options.reduce(
-    (total, category) => total + (category.packageCount || 0),
-    0,
-  );
-  const unknownCategory =
-    filters.category && !options.some(item => item._id === filters.category);
+  const totalCount = options.reduce((sum, c) => sum + (c.packageCount || 0), 0);
+  const activeCount = [
+    filters.search,
+    filters.category,
+    filters.minPrice,
+    filters.maxPrice,
+    filters.guests,
+  ].filter(Boolean).length;
 
   return (
-    <>
-      {/* Mobile Filter Toggle */}
-      <div className="mb-6 flex items-center justify-between lg:hidden">
-        <button
-          type="button"
-          aria-expanded={mobileFiltersOpen}
-          aria-controls="catalog-filters"
-          onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
-          className="ui-button ui-button--secondary inline-flex items-center gap-2 rounded-lg border border-sage bg-white px-4 py-2 text-sm font-medium text-ink shadow-xs"
-        >
-          <SlidersHorizontal size={16} aria-hidden="true" />
-          {mobileFiltersOpen ? 'Hide filters' : 'Filters'}
-        </button>
+    <div className="space-y-8">
+      {/* Top Occasion Tabs + Search Bar */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => updateUrl({ category: '', page: 1 })}
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+              !filters.category
+                ? 'border-emerald-deep bg-emerald-deep text-ivory shadow-sm'
+                : 'border-sage/80 bg-ivory text-ink-secondary hover:border-emerald-deep/40 hover:text-emerald-deep'
+            }`}
+          >
+            All occasions
+            {categories.data.state === 'success' && (
+              <span
+                className={`font-mono text-[11px] ${
+                  !filters.category
+                    ? 'text-saffron-light'
+                    : 'text-dashboard-muted'
+                }`}
+              >
+                {totalCount}
+              </span>
+            )}
+          </button>
+
+          {options.map(cat => {
+            const active = filters.category === cat._id;
+            return (
+              <button
+                key={cat._id}
+                type="button"
+                onClick={() => updateUrl({ category: cat._id, page: 1 })}
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                  active
+                    ? 'border-emerald-deep bg-emerald-deep text-ivory shadow-sm'
+                    : 'border-sage/80 bg-ivory text-ink-secondary hover:border-emerald-deep/40 hover:text-emerald-deep'
+                }`}
+              >
+                <span>{cat.name.replace(/ Catering$/i, '')}</span>
+                {typeof cat.packageCount === 'number' && (
+                  <span
+                    className={`font-mono text-[11px] ${
+                      active ? 'text-saffron-light' : 'text-dashboard-muted'
+                    }`}
+                  >
+                    {cat.packageCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          {categories.data.state === 'error' && (
+            <button
+              type="button"
+              onClick={categories.retry}
+              className="text-xs font-semibold text-emerald-deep underline underline-offset-2"
+            >
+              Retry occasions
+            </button>
+          )}
+        </div>
+
+        {/* Mobile Filter Toggle */}
+        <div className="flex items-center justify-between lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(prev => !prev)}
+            className="inline-flex items-center gap-2 rounded-xl border border-sage bg-ivory px-4 py-2 text-sm font-medium text-emerald-deep"
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            {mobileOpen ? 'Hide filters' : 'Filters'}
+            {activeCount > 0 && (
+              <span className="rounded-full bg-emerald-deep px-2 py-0.5 text-[11px] text-ivory">
+                {activeCount}
+              </span>
+            )}
+          </button>
+
+          {activeCount > 0 && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-saffron-dark hover:underline"
+            >
+              <RotateCcw size={13} aria-hidden="true" />
+              Clear all
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="grid items-start gap-10 lg:grid-cols-[248px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
-        {/* Sidebar Filters */}
+      {/* Main Layout */}
+      <div className="grid items-start gap-8 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-10">
+        {/* Clean Sidebar */}
         <aside
-          id="catalog-filters"
-          className={`${mobileFiltersOpen ? 'block' : 'hidden'} lg:sticky lg:top-24 lg:block`}
+          className={`${mobileOpen ? 'block' : 'hidden'} lg:sticky lg:top-24 lg:block`}
         >
           <form
-            id="package-filters"
-            ref={form}
-            onSubmit={event => {
-              event.preventDefault();
-              applyFilters();
-            }}
-            onChange={event => {
-              stopTimer();
-              const target = event.target;
-              if (
-                target instanceof HTMLInputElement &&
-                target.name === 'maxPrice'
-              ) {
-                showPrice(target.value);
-              }
-              if (
-                target instanceof HTMLSelectElement ||
-                (target instanceof HTMLInputElement && target.type === 'radio')
-              ) {
-                applyFilters();
-              } else {
-                timer.current = setTimeout(applyFilters, 400);
-              }
-            }}
-            className="space-y-6"
+            onSubmit={handleApplySubmit}
+            className="space-y-5 rounded-3xl border border-dashboard-line bg-ivory p-5 shadow-[0_6px_24px_rgba(15,61,46,0.05)]"
           >
-            {/* Search */}
-            <label className="grid gap-2.5 text-[13px] font-semibold text-ink">
+            <div className="flex items-center justify-between border-b border-dashboard-line pb-3">
+              <h2 className="font-display text-lg font-semibold text-emerald-deep">
+                Filter menus
+              </h2>
+              {activeCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-saffron-dark hover:underline"
+                >
+                  <RotateCcw size={12} aria-hidden="true" />
+                  Clear ({activeCount})
+                </button>
+              )}
+            </div>
+
+            <label className="grid gap-1.5 text-xs font-semibold text-emerald-deep">
               Search dishes or kitchens
               <span className="relative block">
                 <Search
-                  size={16}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dashboard-muted"
                   aria-hidden="true"
                 />
                 <input
-                  name="search"
                   type="search"
-                  defaultValue={filters.search}
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
                   maxLength={120}
-                  placeholder="Kacchi, borhani, holud..."
-                  className="ui-input h-10 w-full rounded-lg border border-sage/80 bg-white pl-9 pr-3 text-sm font-normal text-ink placeholder:text-ink-muted/80 transition focus:border-emerald-deep focus:outline-none focus:ring-2 focus:ring-emerald-deep/15"
+                  placeholder="Kacchi, holud, BBQ..."
+                  className={`${FIELD_CLASS} pl-9`}
                 />
               </span>
             </label>
 
-            {/* Occasion */}
-            <fieldset className="border-t border-sage/70 pt-5">
-              <legend className="sr-only">Occasion</legend>
-              <p
-                className="mb-3 text-[13px] font-semibold text-ink"
-                aria-hidden="true"
-              >
-                Occasion
-              </p>
-              <div className="grid gap-0.5">
-                <OccasionOption
-                  value=""
-                  name="All occasions"
-                  count={
-                    categories.data.state === 'success'
-                      ? totalCategories
-                      : undefined
-                  }
-                  selected={!filters.category}
-                />
-                {unknownCategory && (
-                  <OccasionOption
-                    value={filters.category}
-                    name="Selected occasion"
-                    selected
-                  />
-                )}
-                {options.map(category => (
-                  <OccasionOption
-                    key={category._id}
-                    value={category._id}
-                    name={category.name.replace(/ Catering$/i, '')}
-                    count={category.packageCount}
-                    selected={filters.category === category._id}
-                  />
-                ))}
-              </div>
-              {categories.data.state === 'error' && (
-                <button
-                  type="button"
-                  onClick={categories.retry}
-                  className="mt-2 text-xs font-medium text-emerald-deep underline underline-offset-2"
-                >
-                  Retry occasions
-                </button>
-              )}
-            </fieldset>
-
-            {/* Price per guest */}
-            <fieldset className="border-t border-sage/70 pt-5">
-              <legend className="sr-only">Price per guest</legend>
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[13px]">
-                <span className="font-semibold text-ink">Price per guest</span>
-                <output
-                  ref={priceOutput}
-                  className="font-mono text-xs font-medium text-ink-secondary"
-                >
-                  {filters.maxPrice
-                    ? `up to ${Number(filters.maxPrice).toLocaleString('en-BD')} BDT`
-                    : 'Any price'}
-                </output>
-              </div>
-              <input
-                name="priceSlider"
-                aria-label="Maximum price slider"
-                type="range"
-                min="0"
-                max={Math.max(2000, Number(filters.maxPrice) || 0)}
-                step="1"
-                defaultValue={filters.maxPrice || 2000}
-                onChange={event => {
-                  const max = form.current?.elements.namedItem('maxPrice');
-                  if (max instanceof HTMLInputElement)
-                    max.value = event.target.value;
-                  showPrice(event.target.value);
-                }}
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-sage/60 accent-emerald-deep"
-              />
-              <div className="mt-4 grid grid-cols-2 gap-2.5">
-                <label className="grid gap-1 text-[11px] font-medium text-ink-muted">
-                  Min (BDT)
-                  <input
-                    name="minPrice"
-                    type="number"
-                    min="0"
-                    max="10000000"
-                    step="0.01"
-                    defaultValue={filters.minPrice}
-                    placeholder="300"
-                    className="ui-input h-9 w-full rounded-lg border border-sage/80 bg-white px-2.5 text-sm font-normal text-ink transition focus:border-emerald-deep focus:outline-none focus:ring-2 focus:ring-emerald-deep/15"
-                  />
-                </label>
-                <label className="grid gap-1 text-[11px] font-medium text-ink-muted">
-                  Max (BDT)
-                  <input
-                    name="maxPrice"
-                    type="number"
-                    min="0"
-                    max="10000000"
-                    step="0.01"
-                    defaultValue={filters.maxPrice}
-                    placeholder="2000"
-                    className="ui-input h-9 w-full rounded-lg border border-sage/80 bg-white px-2.5 text-sm font-normal text-ink transition focus:border-emerald-deep focus:outline-none focus:ring-2 focus:ring-emerald-deep/15"
-                  />
-                </label>
-              </div>
-            </fieldset>
-
-            {/* Guest count */}
-            <fieldset className="border-t border-sage/70 pt-5">
-              <legend className="sr-only">Guest count</legend>
-              <label className="grid gap-2 text-[13px] font-semibold text-ink">
-                Guest count
+            <div className="grid grid-cols-2 gap-2.5 border-t border-dashboard-line pt-4">
+              <label className="grid gap-1 text-[11px] font-semibold text-emerald-deep">
+                Min (BDT)
                 <input
-                  name="guests"
                   type="number"
-                  min="1"
-                  max="100000"
-                  step="1"
-                  defaultValue={filters.guests}
-                  placeholder="e.g. 120 guests"
-                  className="ui-input h-10 w-full rounded-lg border border-sage/80 bg-white px-3 text-sm font-normal text-ink placeholder:text-ink-muted/80 transition focus:border-emerald-deep focus:outline-none focus:ring-2 focus:ring-emerald-deep/15"
+                  min="0"
+                  max="10000000"
+                  step="0.01"
+                  value={minPrice}
+                  onChange={e => setMinPrice(e.target.value)}
+                  placeholder="300"
+                  className={FIELD_CLASS}
                 />
               </label>
-              <p className="mt-2 text-xs leading-5 text-ink-muted">
-                Shows menus that accept your group size.
-              </p>
-            </fieldset>
+              <label className="grid gap-1 text-[11px] font-semibold text-emerald-deep">
+                Max (BDT)
+                <input
+                  type="number"
+                  min="0"
+                  max="10000000"
+                  step="0.01"
+                  value={maxPrice}
+                  onChange={e => setMaxPrice(e.target.value)}
+                  placeholder="2000"
+                  className={FIELD_CLASS}
+                />
+              </label>
+            </div>
 
-            {/* Per page */}
-            <label className="grid gap-2 border-t border-sage/70 pt-5 text-[13px] font-semibold text-ink">
-              Per page
-              <select
-                name="limit"
-                defaultValue={filters.limit}
-                className="ui-input h-10 w-full rounded-lg border border-sage/80 bg-white px-3 text-sm font-normal text-ink transition focus:border-emerald-deep focus:outline-none focus:ring-2 focus:ring-emerald-deep/15"
-              >
-                <option value="10">10</option>
-                <option value="20">20</option>
-                <option value="50">50</option>
-              </select>
+            <label className="grid gap-1.5 border-t border-dashboard-line pt-4 text-xs font-semibold text-emerald-deep">
+              Guest count
+              <input
+                type="number"
+                min="1"
+                max="100000"
+                step="1"
+                value={guests}
+                onChange={e => setGuests(e.target.value)}
+                placeholder="e.g. 120"
+                className={FIELD_CLASS}
+              />
+              <span className="text-[11px] font-normal text-dashboard-muted">
+                Shows menus accepting your group size.
+              </span>
             </label>
 
             {validation && (
               <p
                 role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
               >
                 {validation}
               </p>
             )}
 
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="text-xs font-semibold text-emerald-deep transition hover:text-ink hover:underline underline-offset-4"
-              >
-                Clear all filters
-              </button>
-            </div>
-            <button type="submit" className="sr-only">
+            <button
+              type="submit"
+              className="ui-button ui-button--primary w-full rounded-xl py-2.5 text-sm font-semibold"
+            >
               Apply filters
             </button>
           </form>
         </aside>
 
-        {/* Results Column */}
-        <section
-          id="package-results"
-          className="min-w-0 scroll-mt-24"
-          aria-label="Package results"
-        >
+        {/* Results */}
+        <section id="package-results" className="min-w-0 scroll-mt-24">
           <Results
             key={apiQuery}
             query={apiQuery}
             sort={filters.sort}
-            onSort={applyFilters}
-            onPage={changePage}
+            limit={filters.limit}
+            onSort={sort => updateUrl({ sort, page: 1 })}
+            onLimit={limit => updateUrl({ limit, page: 1 })}
+            onPage={page => {
+              updateUrl({ page });
+              document
+                .getElementById('package-results')
+                ?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            }}
           />
         </section>
       </div>
-    </>
-  );
-}
-
-function OccasionOption({
-  value,
-  name,
-  count,
-  selected,
-}: {
-  value: string;
-  name: string;
-  count?: number;
-  selected: boolean;
-}) {
-  return (
-    <label className="group cursor-pointer">
-      <input
-        type="radio"
-        name="category"
-        value={value}
-        defaultChecked={selected}
-        className="peer sr-only"
-      />
-      <span className="flex items-center justify-between gap-3 rounded-md px-1.5 py-2 text-[13px] text-ink-secondary transition hover:bg-sage/20 hover:text-ink peer-checked:font-semibold peer-checked:text-emerald-deep peer-focus-visible:outline-2 peer-focus-visible:outline-saffron">
-        <span className="truncate">{name}</span>
-        <span className="font-mono text-xs text-ink-muted peer-checked:text-emerald-deep">
-          {count ?? ''}
-        </span>
-      </span>
-    </label>
+    </div>
   );
 }
 
 function Results({
   query,
   sort,
+  limit,
   onSort,
+  onLimit,
   onPage,
 }: {
   query: string;
   sort: string;
-  onSort: () => void;
+  limit: number;
+  onSort: (sort: string) => void;
+  onLimit: (limit: number) => void;
   onPage: (page: number) => void;
 }) {
   const [attempt, setAttempt] = useState(0);
@@ -518,8 +368,9 @@ function Results({
           signal: controller.signal,
           cache: 'no-store',
         });
-        if (!Array.isArray(data.items) || !data.pagination)
+        if (!Array.isArray(data.items) || !data.pagination) {
           throw new Error('Invalid response');
+        }
         if (!controller.signal.aborted) setState({ status: 'ready', data });
       } catch {
         if (!controller.signal.aborted) setState({ status: 'error' });
@@ -529,18 +380,20 @@ function Results({
     return () => controller.abort();
   }, [query, attempt]);
 
+  const pagination = state.status === 'ready' ? state.data.pagination : null;
+  const pageBtn =
+    'inline-flex items-center gap-1.5 rounded-xl border border-sage/80 bg-ivory px-4 py-2 text-sm font-medium text-emerald-deep transition hover:border-emerald-deep disabled:cursor-not-allowed disabled:opacity-45';
+
   return (
     <>
-      {/* Top Bar */}
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 border-b border-sage/70 pb-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashboard-line bg-ivory px-5 py-3.5">
         <p className="text-sm text-ink-secondary" aria-live="polite">
-          {state.status === 'ready' ? (
+          {pagination ? (
             <>
-              <strong className="font-semibold text-ink">
-                {state.data.pagination.total}
+              <strong className="font-display text-base font-semibold text-emerald-deep">
+                {pagination.total}
               </strong>{' '}
-              {state.data.pagination.total === 1 ? 'package' : 'packages'} ready
-              to book
+              {pagination.total === 1 ? 'package' : 'packages'} found
             </>
           ) : state.status === 'loading' ? (
             'Loading packages...'
@@ -549,20 +402,29 @@ function Results({
           )}
         </p>
 
-        <label className="inline-flex items-center">
-          <span className="sr-only">Sort packages</span>
+        <div className="flex flex-wrap items-center gap-2.5">
           <select
-            form="package-filters"
-            name="sort"
-            defaultValue={sort}
-            onChange={onSort}
-            className="ui-input h-9 w-auto min-w-[168px] cursor-pointer rounded-lg border border-sage/80 bg-white px-3 pr-8 text-[13px] font-medium text-ink transition focus:border-emerald-deep focus:outline-none focus:ring-2 focus:ring-emerald-deep/15"
+            aria-label="Sort packages"
+            value={sort}
+            onChange={e => onSort(e.target.value)}
+            className={`${FIELD_CLASS} !h-9 !w-auto min-w-[160px] cursor-pointer text-xs font-medium`}
           >
             <option value="newest">Featured order</option>
             <option value="low-to-high">Price: low to high</option>
             <option value="high-to-low">Price: high to low</option>
           </select>
-        </label>
+
+          <select
+            aria-label="Items per page"
+            value={String(limit)}
+            onChange={e => onLimit(Number(e.target.value))}
+            className={`${FIELD_CLASS} !h-9 !w-auto cursor-pointer text-xs font-medium`}
+          >
+            <option value="10">10 / page</option>
+            <option value="20">20 / page</option>
+            <option value="50">50 / page</option>
+          </select>
+        </div>
       </div>
 
       {state.status === 'loading' && <PackageGridSkeleton count={6} />}
@@ -572,59 +434,50 @@ function Results({
           message="Packages could not be loaded. Please try again."
           onRetry={() => {
             setState({ status: 'loading' });
-            setAttempt(value => value + 1);
+            setAttempt(v => v + 1);
           }}
         />
       )}
 
-      {state.status === 'ready' && (
-        <>
-          {state.data.items.length ? (
-            <PackageGrid items={state.data.items} catalog />
-          ) : (
-            <EmptyState
-              title="No packages found"
-              message="Try changing or clearing your filters."
-            />
-          )}
+      {state.status === 'ready' &&
+        (state.data.items.length ? (
+          <PackageGrid items={state.data.items} catalog />
+        ) : (
+          <EmptyState
+            title="No packages found"
+            message="Try changing or clearing your filters."
+          />
+        ))}
 
-          {state.data.pagination.totalPages > 1 && (
-            <nav
-              aria-label="Package pages"
-              className="mt-12 flex items-center justify-between gap-4 border-t border-sage/70 pt-6"
-            >
-              <button
-                type="button"
-                disabled={state.data.pagination.page <= 1}
-                onClick={() => onPage(state.data.pagination.page - 1)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-sage/80 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-emerald-deep hover:text-emerald-deep disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                <ChevronLeft size={16} aria-hidden="true" />
-                Previous
-              </button>
+      {pagination && pagination.totalPages > 1 && (
+        <nav
+          aria-label="Package pages"
+          className="mt-10 flex items-center justify-between gap-4 border-t border-dashboard-line pt-6"
+        >
+          <button
+            type="button"
+            disabled={pagination.page <= 1}
+            onClick={() => onPage(pagination.page - 1)}
+            className={pageBtn}
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+            Previous
+          </button>
 
-              <span className="font-mono text-xs text-ink-secondary">
-                Page{' '}
-                <strong className="font-semibold text-ink">
-                  {state.data.pagination.page}
-                </strong>{' '}
-                of {state.data.pagination.totalPages}
-              </span>
+          <span className="font-mono text-xs text-ink-secondary">
+            Page {pagination.page} of {pagination.totalPages}
+          </span>
 
-              <button
-                type="button"
-                disabled={
-                  state.data.pagination.page >= state.data.pagination.totalPages
-                }
-                onClick={() => onPage(state.data.pagination.page + 1)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-sage/80 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-emerald-deep hover:text-emerald-deep disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                Next
-                <ChevronRight size={16} aria-hidden="true" />
-              </button>
-            </nav>
-          )}
-        </>
+          <button
+            type="button"
+            disabled={pagination.page >= pagination.totalPages}
+            onClick={() => onPage(pagination.page + 1)}
+            className={pageBtn}
+          >
+            Next
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        </nav>
       )}
     </>
   );
