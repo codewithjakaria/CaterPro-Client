@@ -31,6 +31,7 @@ export default function ManagerLayout({ children }: { children: ReactNode }) {
       title="Manager dashboard"
       subtitle="Manage packages, requests, and events"
       consoleLabel="Manager Console"
+      allowedRole="manager"
       roleBadge="Manager"
       profile={{ name: 'Manager', caption: 'Catering workspace' }}
       links={links}
