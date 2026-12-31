@@ -13,13 +13,18 @@ type ApiOptions = Omit<RequestInit, 'body'> & {
 };
 
 function getApiUrl(path: string) {
+  const normalizedPath = path.startsWith('/') ? path : '/' + path;
+  if (typeof window !== 'undefined') {
+    return normalizedPath;
+  }
+
   const baseUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
 
   if (!baseUrl) {
     throw new ApiError('Set NEXT_PUBLIC_API_URL to the server URL.');
   }
 
-  return baseUrl + (path.startsWith('/') ? path : '/' + path);
+  return baseUrl + normalizedPath;
 }
 
 export async function apiRequest<T>(
