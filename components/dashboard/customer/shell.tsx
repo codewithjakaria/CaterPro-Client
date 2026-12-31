@@ -34,8 +34,10 @@ export default function CustomerDashboardShell({
     <DashboardLayout
       title="Customer console"
       subtitle="Track upcoming feasts, quotes & settlements"
+      allowedRole="customer"
+      roleBadge="Customer"
       profile={{
-        name: data?.user.name || 'Customer',
+        name: data?.user?.name || 'Customer',
         caption: 'Customer account',
       }}
       links={links}

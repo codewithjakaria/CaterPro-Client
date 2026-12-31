@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart3,
   Bell,
@@ -10,15 +10,19 @@ import {
   ChevronRight,
   ClipboardList,
   LayoutDashboard,
+  Loader2,
+  LogOut,
   Menu,
   Package,
   PanelLeftClose,
   PanelLeftOpen,
+  ShieldAlert,
   UserRound,
   UsersRound,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { signOut, useSession } from '@/lib/auth-client';
 
 const icons = {
   overview: LayoutDashboard,
@@ -37,11 +41,14 @@ export type DashboardLink = {
   count?: number;
 };
 
+export type DashboardRole = 'customer' | 'manager' | 'admin';
+
 type Props = {
   title: string;
   subtitle?: string;
   consoleLabel?: string;
   roleBadge?: string;
+  allowedRole?: DashboardRole;
   unreadNotifications?: number;
   onNotificationsClick?: () => void;
   profile: { name: string; caption: string };
@@ -60,11 +67,23 @@ function initials(name: string) {
   );
 }
 
+function getRoleDashboardHref(role?: string) {
+  switch ((role || '').toLowerCase()) {
+    case 'admin':
+      return '/dashboard/admin';
+    case 'manager':
+      return '/dashboard/manager';
+    default:
+      return '/dashboard/customer';
+  }
+}
+
 export default function DashboardLayout({
   title,
   subtitle,
   consoleLabel = 'Workspace',
   roleBadge,
+  allowedRole,
   unreadNotifications = 0,
   onNotificationsClick,
   profile,
@@ -73,8 +92,16 @@ export default function DashboardLayout({
 }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const [activeAnchor, setActiveAnchor] = useState(links[0]?.href || '');
+
+  const { data: session, isPending } = useSession();
+  const sessionUser = session?.user as
+    | { name?: string; email?: string; role?: string }
+    | undefined;
+  const userRole = (sessionUser?.role || '').toLowerCase();
 
   const active = links.find(link =>
     link.href.startsWith('#')
@@ -85,6 +112,14 @@ export default function DashboardLayout({
 
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!allowedRole || isPending) return;
+    if (!sessionUser) {
+      const nextParam = encodeURIComponent(pathname || '/');
+      router.replace(`/login?next=${nextParam}`);
+    }
+  }, [allowedRole, isPending, pathname, router, sessionUser]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -99,6 +134,73 @@ export default function DashboardLayout({
       opener?.focus();
     };
   }, [drawerOpen]);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await signOut();
+      router.replace('/login');
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  if (allowedRole && isPending) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF6EE] text-emerald-deep">
+        <div className="flex items-center gap-3 rounded-2xl border border-sage bg-ivory px-5 py-4 shadow-sm">
+          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+          <span className="text-sm font-medium">Verifying session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (allowedRole && !sessionUser) {
+    return null;
+  }
+
+  if (allowedRole && userRole !== allowedRole) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF6EE] p-6 text-ink">
+        <div className="w-full max-w-md rounded-2xl border border-sage bg-ivory p-6 text-center shadow-sm">
+          <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-xl bg-saffron/20 text-emerald-deep">
+            <ShieldAlert size={24} aria-hidden="true" />
+          </div>
+          <h1 className="font-display text-2xl font-semibold text-emerald-deep">
+            403 — Access restricted
+          </h1>
+          <p className="mt-2 text-sm text-dashboard-muted">
+            This area requires the{' '}
+            <span className="font-semibold">{allowedRole}</span> role. Your
+            current role is{' '}
+            <span className="font-semibold">{userRole || 'unknown'}</span>.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <Link
+              href={getRoleDashboardHref(userRole)}
+              className="rounded-xl bg-emerald-deep px-4 py-2.5 text-sm font-semibold text-ivory hover:bg-emerald-dark"
+            >
+              Go to my dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="rounded-xl border border-sage px-4 py-2.5 text-sm font-semibold text-emerald-deep hover:bg-sage-soft"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const displayName = sessionUser?.name || profile.name;
+  const displayCaption = sessionUser?.role
+    ? `${sessionUser.role} account`
+    : profile.caption;
 
   function sidebar(compact: boolean) {
     return (
@@ -177,6 +279,24 @@ export default function DashboardLayout({
               'Public marketplace'
             )}
           </Link>
+          {sessionUser && (
+            <button
+              type="button"
+              disabled={signingOut}
+              onClick={handleSignOut}
+              title={compact ? 'Sign out' : undefined}
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-dashboard-line transition-colors hover:bg-white/10 hover:text-ivory disabled:opacity-60"
+            >
+              <LogOut size={19} className="shrink-0" aria-hidden="true" />
+              {compact ? (
+                <span className="sr-only">Sign out</span>
+              ) : signingOut ? (
+                'Signing out...'
+              ) : (
+                'Sign out'
+              )}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
@@ -281,14 +401,14 @@ export default function DashboardLayout({
 
             <div className="flex items-center gap-2.5 rounded-2xl border border-sage/80 bg-ivory px-2.5 py-1.5">
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-deep font-display text-sm font-semibold text-ivory">
-                {initials(profile.name)}
+                {initials(displayName)}
               </span>
               <div className="hidden pr-1 md:block">
                 <p className="text-sm font-semibold leading-tight text-ink">
-                  {profile.name}
+                  {displayName}
                 </p>
                 <p className="text-[11px] text-dashboard-muted">
-                  {profile.caption}
+                  {displayCaption}
                 </p>
               </div>
               <ChevronRight

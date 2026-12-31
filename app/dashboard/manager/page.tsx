@@ -271,18 +271,6 @@ export default function ManagerOverviewPage() {
 
   const metrics = useMemo(() => {
     const list = bookings.data?.items ?? [];
-    if (!list.length) {
-      return {
-        revenueCollected: 425000,
-        awaitingPayment: 0,
-        pendingCount: 1,
-        completedCount: 2,
-        inProgressCount: 1,
-        monthlySeries: [110000, 185000, 248000, 172000, 152000, 315000],
-        isDemoFallback: true,
-      };
-    }
-
     let revenueCollected = 0;
     let awaitingPayment = 0;
     let pendingCount = 0;
@@ -304,7 +292,7 @@ export default function ManagerOverviewPage() {
       }
     }
 
-    const base = Math.max(revenueCollected, 80000);
+    const base = revenueCollected > 0 ? revenueCollected : 0;
     const monthlySeries = [
       Math.round(base * 0.35),
       Math.round(base * 0.55),
@@ -321,7 +309,6 @@ export default function ManagerOverviewPage() {
       completedCount,
       inProgressCount,
       monthlySeries,
-      isDemoFallback: false,
     };
   }, [bookings.data?.items]);
 
@@ -355,6 +342,12 @@ export default function ManagerOverviewPage() {
         </div>
       </div>
 
+      {(packages.error || bookings.error) && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+          {bookings.error || packages.error}
+        </div>
+      )}
+
       <div className="grid gap-4 md:grid-cols-2">
         <article className="rounded-2xl border border-dashboard-line bg-ivory p-5 shadow-[0_1px_2px_rgba(15,61,46,0.04)] sm:p-6">
           <div className="flex items-center justify-between gap-2">
@@ -362,13 +355,15 @@ export default function ManagerOverviewPage() {
               Revenue Collected
             </span>
             <span className="rounded-full bg-emerald-deep/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-deep">
-              +18%
+              Verified
             </span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-4">
             <div>
               <p className="font-display text-3xl font-semibold text-emerald-deep">
-                {formatPrice(metrics.revenueCollected)}
+                {bookings.loading
+                  ? '...'
+                  : formatPrice(metrics.revenueCollected)}
               </p>
               <p className="mt-1 text-xs text-dashboard-muted">
                 Verified post-completion
@@ -393,7 +388,9 @@ export default function ManagerOverviewPage() {
           <div className="mt-3 flex items-end justify-between gap-4">
             <div>
               <p className="font-display text-3xl font-semibold text-emerald-deep">
-                {formatPrice(metrics.awaitingPayment)}
+                {bookings.loading
+                  ? '...'
+                  : formatPrice(metrics.awaitingPayment)}
               </p>
               <p className="mt-1 text-xs text-dashboard-muted">
                 Completed &amp; active events
@@ -465,11 +462,6 @@ export default function ManagerOverviewPage() {
                 Settled BDT across catering contracts
               </p>
             </div>
-            {metrics.isDemoFallback && (
-              <span className="rounded-full border border-sage bg-ivory-surface px-2.5 py-0.5 text-[11px] font-medium text-dashboard-muted">
-                Preview trend
-              </span>
-            )}
           </div>
           <MonthlyRevenueChart series={metrics.monthlySeries} />
         </section>
