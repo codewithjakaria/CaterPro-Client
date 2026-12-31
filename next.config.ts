@@ -2,7 +2,9 @@ import type { NextConfig } from 'next';
 
 const apiBaseUrl = (
   process.env.NEXT_PUBLIC_API_URL || 'https://caterpro-server-b5mo.onrender.com'
-).replace(/\/+$/, '');
+)
+  .replace(/\/+$/, '')
+  .replace(/\/api$/, '');
 
 const nextConfig: NextConfig = {
   devIndicators: false,
@@ -13,8 +15,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: '/api/auth/:path*',
-        destination: `${apiBaseUrl}/api/auth/:path*`,
+        source: '/api/:path*',
+        destination: `${apiBaseUrl}/api/:path*`,
       },
     ];
   },
